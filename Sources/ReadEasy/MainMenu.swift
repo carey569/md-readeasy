@@ -113,6 +113,17 @@ enum MainMenu {
             widthMenu.addItem(option)
         }
         menu.addItem(root(widthMenu))
+        let themeMenu = NSMenu(title: "配色")
+        for (header, themes) in [("浅色外观", ReaderTheme.lightThemes), ("深色外观", ReaderTheme.darkThemes)] {
+            if !themeMenu.items.isEmpty { themeMenu.addItem(.separator()) }
+            themeMenu.addItem(.sectionHeader(title: header))
+            for theme in themes {
+                let option = item(theme.title, #selector(AppDelegate.themeAction(_:)))
+                option.representedObject = theme.rawValue
+                themeMenu.addItem(option)
+            }
+        }
+        menu.addItem(root(themeMenu))
         menu.addItem(.separator())
         menu.addItem(item("显示标签页栏", #selector(NSWindow.toggleTabBar(_:))))
         menu.addItem(item("显示所有标签页", #selector(NSWindow.toggleTabOverview(_:)), "\\", [.command, .shift]))

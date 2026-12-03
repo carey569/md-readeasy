@@ -184,6 +184,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         }
     }
 
+    @objc func themeAction(_ sender: NSMenuItem) {
+        if let theme = (sender.representedObject as? String).flatMap(ReaderTheme.init) {
+            ThemeSettings.shared.select(theme)
+        }
+    }
+
     @objc func chooseEditorAction(_ sender: Any?) {
         ExternalEditor.choose()
     }
@@ -228,6 +234,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             return activeViewer != nil || Preferences.zoom > Preferences.minZoom
         case #selector(contentWidthAction(_:)):
             item.state = item.representedObject as? String == Preferences.contentWidth.rawValue ? .on : .off
+            return true
+        case #selector(themeAction(_:)):
+            let theme = (item.representedObject as? String).flatMap(ReaderTheme.init)
+            item.state = theme.map(ThemeSettings.shared.isSelected) == true ? .on : .off
             return true
         default:
             return true

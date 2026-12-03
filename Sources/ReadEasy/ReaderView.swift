@@ -42,8 +42,10 @@ struct ReaderRootView: View {
 
 struct DocumentPane: View {
     @Bindable var model: ReaderModel
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let theme = ThemeSettings.shared.theme(dark: colorScheme == .dark)
         ZStack(alignment: .top) {
             WebViewHost(webView: model.web.webView)
                 .opacity(model.currentFile == nil ? 0 : 1)
@@ -77,9 +79,10 @@ struct DocumentPane: View {
                     .padding(.bottom, 20)
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Color(nsColor: theme.background))
         .inspector(isPresented: inspectorPresented) {
             InspectorView(model: model)
+                .themedSidebar()
                 .inspectorColumnWidth(min: 200, ideal: 250, max: 380)
         }
         .toolbar {
@@ -100,9 +103,9 @@ struct DocumentPane: View {
                     Button {
                         model.layoutSettingsVisible.toggle()
                     } label: {
-                        Label("字号与宽度", systemImage: "textformat.size")
+                        Label("阅读设置", systemImage: "textformat.size")
                     }
-                    .help("调整正文字号和宽度")
+                    .help("调整字号、宽度和配色")
                     .popover(isPresented: $model.layoutSettingsVisible, arrowEdge: .bottom) {
                         LayoutSettingsView()
                     }
@@ -131,7 +134,7 @@ struct WebViewHost: NSViewRepresentable {
     func updateNSView(_ nsView: WKWebView, context: Context) {}
 }
 
-// MARK: - 字号与宽度
+// MARK: - 阅读设置：字号、宽度、配色
 
 /// 设置对所有窗口生效，菜单快捷键和捏合改动时这里同步刷新
 struct LayoutSettingsView: View {
@@ -175,6 +178,28 @@ struct LayoutSettingsView: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            Divider()
+                .gridCellUnsizedAxes(.horizontal)
+            GridRow(alignment: .top) {
+                Text("浅色")
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 9)
+                ThemePicker(themes: ReaderTheme.lightThemes)
+            }
+            GridRow(alignment: .top) {
+                Text("深色")
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 9)
+                ThemePicker(themes: ReaderTheme.darkThemes)
+            }
+            GridRow {
+                Color.clear
+                    .gridCellUnsizedAxes([.horizontal, .vertical])
+                Text("跟随系统深浅色外观自动切换")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(16)
         .onChange(of: width) { Preferences.contentWidth = width }
@@ -182,6 +207,51 @@ struct LayoutSettingsView: View {
             zoom = Preferences.zoom
             width = Preferences.contentWidth
         }
+    }
+}
+
+/// 一排配色色块，选中的带强调色描边
+private struct ThemePicker: View {
+    let themes: [ReaderTheme]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(themes) { theme in
+                ThemeSwatch(theme: theme, selected: ThemeSettings.shared.isSelected(theme)) {
+                    ThemeSettings.shared.select(theme)
+                }
+            }
+        }
+    }
+}
+
+private struct ThemeSwatch: View {
+    let theme: ReaderTheme
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let colors = theme.swatch
+        Button(action: action) {
+            VStack(spacing: 5) {
+                Text("Aa")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(colors.text)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(colors.background))
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5))
+                    .padding(3)
+                    .overlay(Circle().strokeBorder(Color.accentColor, lineWidth: 2).opacity(selected ? 1 : 0))
+                Text(theme.title)
+                    .font(.caption)
+                    .foregroundStyle(selected ? .primary : .secondary)
+            }
+            .frame(width: 54)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -273,6 +343,7 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .themedSidebar()
     }
 
     private var selection: Binding<String?> {

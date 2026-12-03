@@ -29,6 +29,8 @@ extension URL {
 extension Notification.Name {
     /// 正文字号或宽度变了，所有窗口跟着更新
     static let readerLayoutDidChange = Notification.Name("ReadEasy.layoutDidChange")
+    /// 选中的配色变了，所有窗口跟着更新
+    static let readerThemeDidChange = Notification.Name("ReadEasy.themeDidChange")
     /// 某个文件的备注变了，userInfo["path"] 为文件路径，打开着这个文件的窗口跟着更新
     static let readerNotesDidChange = Notification.Name("ReadEasy.notesDidChange")
 }

@@ -49,6 +49,7 @@ enum DebugHooks {
         case "zoomIn": AppDelegate.shared.zoomInAction(nil)
         case "zoomReset": AppDelegate.shared.zoomResetAction(nil)
         case "width": Preferences.contentWidth = ContentWidth(rawValue: arg) ?? .standard
+        case "theme": if let theme = ReaderTheme(rawValue: arg) { ThemeSettings.shared.select(theme) }
         case "pinch":
             // 模拟一次捏合：arg 为每一步的放大量，逗号分隔
             let web = model.web
@@ -91,6 +92,7 @@ enum DebugHooks {
                 "zoom": Preferences.zoom,
                 "pageZoom": model.web.webView.pageZoom,
                 "width": Preferences.contentWidth.rawValue,
+                "themes": [ThemeSettings.shared.light.rawValue, ThemeSettings.shared.dark.rawValue],
                 "loadError": model.loadError ?? "",
                 "viewerOpen": model.viewerOpen,
                 "inspector": model.showInspector ? model.inspectorTab.rawValue : "",

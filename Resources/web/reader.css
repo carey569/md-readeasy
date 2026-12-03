@@ -1,8 +1,9 @@
-/* ReadEasy 阅读样式：macOS 原生风，浅色/深色跟随系统 */
+/* ReadEasy 阅读样式：macOS 原生风，浅色/深色跟随系统，另有几款护眼配色 */
 
 :root {
   color-scheme: light dark;
   --accent: #007aff;
+  --link: var(--accent);
   --fg: #1d1d1f;
   --fg-2: #6e6e73;
   --fg-3: #8e8e93;
@@ -82,6 +83,200 @@
   }
 }
 
+/* —— 护眼配色 ——
+   原生层通过 ReadEasy.setTheme() 告诉页面浅色、深色外观各用哪一款，页面按当前外观设置 data-theme；
+   白色、深色不设置，沿用上面的默认值。每款写全所有颜色，不依赖系统深浅色的默认值。
+   正文底色由原生层绘制（页面背景透明），--bg 与 Theme.swift 里的 background 保持一致，供 Mermaid 使用。
+   --mm-* 是 Mermaid 图表的配色，Mermaid 只认十六进制颜色。 */
+
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f4ecd8;
+  --link: color-mix(in oklab, var(--accent) 70%, var(--fg));
+  --fg: #3d3224;
+  --fg-2: #6b5d4b;
+  --fg-3: #857661;
+  --border: rgba(92, 64, 28, 0.16);
+  --code-bg: #ece3cc;
+  --inline-code-bg: rgba(120, 85, 30, 0.09);
+  --quote-bar: rgba(92, 64, 28, 0.22);
+  --row-alt: rgba(120, 85, 30, 0.04);
+  --mark: rgba(232, 160, 0, 0.34);
+  --note: #22609e;
+  --tip: #3d6b1e;
+  --important: #7b4aa8;
+  --warning: #875400;
+  --caution: #b0321e;
+
+  --hl-keyword: #9d0006;
+  --hl-string: #5f6408;
+  --hl-number: #8f3f71;
+  --hl-comment: #706250;
+  --hl-type: #8f5600;
+  --hl-title: #076678;
+  --hl-attr: #a83a03;
+  --hl-meta: #7a4a1e;
+  --hl-variable: #376b4b;
+  --hl-addition: #436a10;
+  --hl-deletion: #b0261e;
+
+  --viewer-bg: #efe6d1;
+  --viewer-bar: rgba(248, 242, 228, 0.86);
+
+  --note-bg: rgba(224, 150, 0, 0.17);
+  --note-bg-strong: rgba(224, 150, 0, 0.34);
+  --note-line: #d08a00;
+  --card-bg: #faf4e6;
+  --input-bg: #fffbf2;
+
+  --mm-node: #ebdfc3;
+  --mm-border: #a88e64;
+  --mm-line: #7a6a55;
+  --mm-alt: #e2d5b6;
+  --mm-cluster: #efe5cf;
+}
+
+:root[data-theme="green"] {
+  color-scheme: light;
+  --bg: #cce8cf;
+  --link: color-mix(in oklab, var(--accent) 62%, var(--fg));
+  --fg: #213528;
+  --fg-2: #455e4d;
+  --fg-3: #5c7663;
+  --border: rgba(30, 70, 40, 0.16);
+  --code-bg: #c1dec5;
+  --inline-code-bg: rgba(30, 80, 45, 0.09);
+  --quote-bar: rgba(30, 70, 40, 0.24);
+  --row-alt: rgba(30, 80, 45, 0.045);
+  --mark: rgba(250, 190, 0, 0.42);
+  --note: #1d569a;
+  --tip: #1d6330;
+  --important: #6a3ca0;
+  --warning: #734c00;
+  --caution: #a3271b;
+
+  --hl-keyword: #8b1d6f;
+  --hl-string: #9a3610;
+  --hl-number: #2848a8;
+  --hl-comment: #48624f;
+  --hl-type: #0b5a6b;
+  --hl-title: #2a52a0;
+  --hl-attr: #734f00;
+  --hl-meta: #7c3c12;
+  --hl-variable: #5b2d9a;
+  --hl-addition: #1d6630;
+  --hl-deletion: #a3271b;
+
+  --viewer-bg: #c6e3c9;
+  --viewer-bar: rgba(220, 238, 222, 0.86);
+
+  --note-bg: rgba(240, 170, 0, 0.22);
+  --note-bg-strong: rgba(240, 170, 0, 0.4);
+  --note-line: #c98a00;
+  --card-bg: #ddf0df;
+  --input-bg: #eaf6eb;
+
+  --mm-node: #b8d8bd;
+  --mm-border: #6e9a78;
+  --mm-line: #4f6b58;
+  --mm-alt: #d5ebd8;
+  --mm-cluster: #c4e0c8;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #2b2621;
+  --link: color-mix(in oklab, var(--accent) 70%, var(--fg));
+  --fg: #d6c9b4;
+  --fg-2: #a89a85;
+  --fg-3: #8e816e;
+  --border: rgba(255, 230, 190, 0.12);
+  --code-bg: #35302a;
+  --inline-code-bg: rgba(255, 230, 190, 0.08);
+  --quote-bar: rgba(255, 230, 190, 0.2);
+  --row-alt: rgba(255, 230, 190, 0.03);
+  --mark: rgba(216, 166, 87, 0.35);
+  --note: #86a9c9;
+  --tip: #a9b665;
+  --important: #d3869b;
+  --warning: #d8a657;
+  --caution: #ee7a6e;
+
+  --hl-keyword: #f08a7a;
+  --hl-string: #a9b665;
+  --hl-number: #d3869b;
+  --hl-comment: #aa9b86;
+  --hl-type: #d8a657;
+  --hl-title: #7daea3;
+  --hl-attr: #e78a4e;
+  --hl-meta: #d0a27a;
+  --hl-variable: #89b482;
+  --hl-addition: #a9b665;
+  --hl-deletion: #f08a7a;
+
+  --viewer-bg: #1f1b17;
+  --viewer-bar: rgba(60, 53, 46, 0.85);
+
+  --note-bg: rgba(216, 166, 87, 0.14);
+  --note-bg-strong: rgba(216, 166, 87, 0.3);
+  --note-line: #c4943f;
+  --card-bg: #36302a;
+  --input-bg: #2b2621;
+
+  --mm-node: #3a332b;
+  --mm-border: #8a7558;
+  --mm-line: #a89a85;
+  --mm-alt: #453c32;
+  --mm-cluster: #322c26;
+}
+
+:root[data-theme="forest"] {
+  color-scheme: dark;
+  --bg: #1e2a24;
+  --link: color-mix(in oklab, var(--accent) 70%, var(--fg));
+  --fg: #c8d6c9;
+  --fg-2: #93a797;
+  --fg-3: #7a8e7e;
+  --border: rgba(200, 235, 210, 0.12);
+  --code-bg: #26352d;
+  --inline-code-bg: rgba(200, 235, 210, 0.08);
+  --quote-bar: rgba(200, 235, 210, 0.2);
+  --row-alt: rgba(200, 235, 210, 0.03);
+  --mark: rgba(219, 188, 127, 0.32);
+  --note: #7fbbb3;
+  --tip: #a7c080;
+  --important: #d699b6;
+  --warning: #dbbc7f;
+  --caution: #e67e80;
+
+  --hl-keyword: #e67e80;
+  --hl-string: #a7c080;
+  --hl-number: #d699b6;
+  --hl-comment: #95a597;
+  --hl-type: #dbbc7f;
+  --hl-title: #7fbbb3;
+  --hl-attr: #e69875;
+  --hl-meta: #cfa77a;
+  --hl-variable: #83c092;
+  --hl-addition: #a7c080;
+  --hl-deletion: #e67e80;
+
+  --viewer-bg: #16201b;
+  --viewer-bar: rgba(44, 60, 51, 0.85);
+
+  --note-bg: rgba(219, 188, 127, 0.13);
+  --note-bg-strong: rgba(219, 188, 127, 0.28);
+  --note-line: #c2a160;
+  --card-bg: #26352d;
+  --input-bg: #1e2a24;
+
+  --mm-node: #2a3b32;
+  --mm-border: #6e8f7a;
+  --mm-line: #93a797;
+  --mm-alt: #33463b;
+  --mm-cluster: #24332b;
+}
+
 html {
   background: transparent;
   -webkit-text-size-adjust: 100%;
@@ -125,7 +320,7 @@ p, ul, ol, dl, blockquote, pre, .table-wrap, .code-block, .alert, details, .merm
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: none;
 }
 a:hover {

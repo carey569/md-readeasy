@@ -140,6 +140,63 @@
   let mermaidTheme = null;
   let mermaidSeq = 0;
 
+  // —— 配色 ——
+  // 浅色、深色外观各选一款，系统切换深浅色时跟着换；light、dark 即默认配色，不设置 data-theme
+
+  let themes = { light: 'light', dark: 'dark' };
+  const currentTheme = () => (darkQuery.matches ? themes.dark : themes.light);
+
+  function applyTheme() {
+    const theme = currentTheme();
+    if (theme === 'light' || theme === 'dark') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+  }
+
+  async function setTheme(light, dark) {
+    const before = currentTheme();
+    themes = { light, dark };
+    applyTheme();
+    if (currentTheme() !== before) await refreshMermaid();
+  }
+
+  // 默认配色用 Mermaid 自带主题；护眼配色用 base 主题，颜色取自 reader.css 里的 --mm-* 变量
+  function mermaidConfig(theme) {
+    const config = {
+      startOnLoad: false,
+      securityLevel: 'strict',
+      fontFamily: '-apple-system, "PingFang SC", sans-serif',
+    };
+    if (theme === 'light' || theme === 'dark') return { ...config, theme: theme === 'dark' ? 'dark' : 'default' };
+    const css = getComputedStyle(document.documentElement);
+    const v = (name) => css.getPropertyValue(name).trim();
+    return {
+      ...config,
+      theme: 'base',
+      themeVariables: {
+        darkMode: darkQuery.matches,
+        fontFamily: config.fontFamily,
+        background: v('--bg'),
+        primaryColor: v('--mm-node'),
+        primaryTextColor: v('--fg'),
+        primaryBorderColor: v('--mm-border'),
+        secondaryColor: v('--mm-alt'),
+        secondaryTextColor: v('--fg'),
+        secondaryBorderColor: v('--mm-border'),
+        tertiaryColor: v('--mm-cluster'),
+        tertiaryTextColor: v('--fg'),
+        tertiaryBorderColor: v('--mm-border'),
+        lineColor: v('--mm-line'),
+        textColor: v('--fg'),
+        edgeLabelBackground: v('--code-bg'),
+        clusterBkg: v('--mm-cluster'),
+        clusterBorder: v('--mm-border'),
+        noteBkgColor: v('--card-bg'),
+        noteTextColor: v('--fg'),
+        noteBorderColor: v('--note-line'),
+      },
+    };
+  }
+
   function loadMermaid() {
     if (window.mermaid) return Promise.resolve();
     if (!mermaidLoading) {
@@ -167,14 +224,9 @@
       blocks.forEach((b) => showError(b, e.message));
       return;
     }
-    const theme = darkQuery.matches ? 'dark' : 'default';
+    const theme = currentTheme();
     if (mermaidTheme !== theme) {
-      mermaid.initialize({
-        startOnLoad: false,
-        theme,
-        securityLevel: 'strict',
-        fontFamily: '-apple-system, "PingFang SC", sans-serif',
-      });
+      mermaid.initialize(mermaidConfig(theme));
       mermaidTheme = theme;
     }
     for (const block of blocks) {
@@ -196,10 +248,16 @@
     }
   }
 
-  darkQuery.addEventListener('change', async () => {
+  // 配色变了重画图表，预览打开着的话跟着更新
+  async function refreshMermaid() {
     const viewing = viewerIndex();
     await renderMermaid(content);
     if (viewing >= 0) syncViewer(viewing);
+  }
+
+  darkQuery.addEventListener('change', () => {
+    applyTheme();
+    refreshMermaid();
   });
 
   // —— 渲染 ——
@@ -1261,6 +1319,7 @@
     viewerClose: () => closeViewer(true),
     setWidth,
     setAccent: (color) => document.documentElement.style.setProperty('--accent', color),
+    setTheme,
     setNotes,
     noteFromSelection,
     noteReveal,

@@ -4,6 +4,8 @@ import SwiftUI
 @MainActor
 final class ReaderWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
     let model = ReaderModel()
+    private var themeObserver: NSObjectProtocol?
+    private var appearanceObservation: NSKeyValueObservation?
 
     init() {
         let hosting = NSHostingController(rootView: ReaderRootView(model: model))
@@ -26,6 +28,19 @@ final class ReaderWindowController: NSWindowController, NSWindowDelegate, NSMenu
         window.delegate = self
         model.onDocumentChange = { [weak self] in self?.syncWindow() }
         model.openElsewhere = { [weak self] url in AppDelegate.shared.open(url, host: self) }
+
+        applyTheme()
+        themeObserver = NotificationCenter.default.addObserver(
+            forName: .readerThemeDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applyTheme() }
+        }
+        appearanceObservation = window.observe(\.effectiveAppearance) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.applyTheme() }
+        }
+    }
+
+    deinit {
+        themeObserver.map(NotificationCenter.default.removeObserver)
     }
 
     @available(*, unavailable)
@@ -52,6 +67,14 @@ final class ReaderWindowController: NSWindowController, NSWindowDelegate, NSMenu
             window.representedURL = nil
             window.subtitle = ""
         }
+    }
+
+    /// 护眼配色下标题栏变透明，透出下面文档区的底色，整个窗口一个色调；默认配色保持系统样式
+    private func applyTheme() {
+        guard let window else { return }
+        let theme = ThemeSettings.shared.theme(for: window.effectiveAppearance)
+        window.titlebarAppearsTransparent = !theme.isSystem
+        window.backgroundColor = theme.chrome ?? .windowBackgroundColor
     }
 
     // MARK: NSWindowDelegate

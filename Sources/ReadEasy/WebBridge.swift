@@ -44,6 +44,10 @@ final class WebBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             MainActor.assumeIsolated { self?.applyLayout() }
         })
         observers.append(NotificationCenter.default.addObserver(
+            forName: .readerThemeDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applyTheme() }
+        })
+        observers.append(NotificationCenter.default.addObserver(
             forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.applyAccent() }
         })
@@ -172,6 +176,13 @@ final class WebBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         }
     }
 
+    /// 浅色、深色外观的配色一起交给页面，系统切换深浅色时页面自己换，不用等原生层
+    private func applyTheme() {
+        guard isReady else { return }
+        let settings = ThemeSettings.shared
+        webView.evaluateJavaScript("ReadEasy.setTheme('\(settings.light.rawValue)', '\(settings.dark.rawValue)')")
+    }
+
     private func applyAccent() {
         guard isReady else { return }
         var hex = "#007aff"
@@ -198,6 +209,7 @@ final class WebBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             hasLoaded = true
             isReady = true
             applyAccent()
+            applyTheme()
             applyLayout()
             if let payload = pendingRender {
                 pendingRender = nil
