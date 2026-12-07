@@ -6,6 +6,10 @@ final class ReaderWindowController: NSWindowController, NSWindowDelegate, NSMenu
     let model = ReaderModel()
     private var themeObserver: NSObjectProtocol?
     private var appearanceObservation: NSKeyValueObservation?
+    private var doubleClickMonitor: Any?
+    private var swallowMouseUp = false
+    /// 放大前的窗口大小，保存时用它代替放大后的大小
+    private var unzoomedFrame: NSRect?
 
     init() {
         let hosting = NSHostingController(rootView: ReaderRootView(model: model))
@@ -36,6 +40,10 @@ final class ReaderWindowController: NSWindowController, NSWindowDelegate, NSMenu
         }
         appearanceObservation = window.observe(\.effectiveAppearance) { [weak self] _, _ in
             DispatchQueue.main.async { self?.applyTheme() }
+        }
+        doubleClickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { [weak self] event in
+            let swallow = MainActor.assumeIsolated { self?.swallowsTitlebarDoubleClick(event) ?? false }
+            return swallow ? nil : event
         }
     }
 
@@ -77,19 +85,53 @@ final class ReaderWindowController: NSWindowController, NSWindowDelegate, NSMenu
         window.backgroundColor = theme.chrome ?? .windowBackgroundColor
     }
 
+    /// 系统的「双击标题栏」在这个窗口里基本不起作用：工具栏空白处双击没反应，
+    /// 标题栏下面铺着的 SwiftUI 内容（边栏、大纲、欢迎页）上双击也没反应。这里统一接管：
+    /// 标题栏高度内、点在能拖动窗口的空白处（按钮不算）双击，按「系统设置 → 桌面与程序坞」里选的动作
+    /// 缩放或最小化，并吞掉这次按下和抬起（返回 true），免得系统在它能处理的地方再缩放一次。
+    private func swallowsTitlebarDoubleClick(_ event: NSEvent) -> Bool {
+        guard let window, event.window === window else { return false }
+        if event.type == .leftMouseUp {
+            defer { swallowMouseUp = false }
+            return swallowMouseUp
+        }
+        let point = event.locationInWindow
+        guard event.clickCount == 2, !window.styleMask.contains(.fullScreen),
+              point.y >= window.contentLayoutRect.maxY,
+              let frameView = window.contentView?.superview,
+              frameView.hitTest(point)?.mouseDownCanMoveWindow == true else { return false }
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "Minimize": window.performMiniaturize(nil)
+        case "None": return false
+        default: window.performZoom(nil)  // 缩放、填充都按缩放处理
+        }
+        swallowMouseUp = true
+        return true
+    }
+
     // MARK: NSWindowDelegate
 
     func windowWillClose(_ notification: Notification) {
+        doubleClickMonitor.map(NSEvent.removeMonitor)
+        doubleClickMonitor = nil
         model.teardown()
         AppDelegate.shared.controllerDidClose(self)
+    }
+
+    func windowShouldZoom(_ window: NSWindow, toFrame newFrame: NSRect) -> Bool {
+        if !window.isZoomed { unzoomedFrame = window.frame }
+        return true
     }
 
     func windowDidResize(_ notification: Notification) { saveFrame() }
     func windowDidMove(_ notification: Notification) { saveFrame() }
 
+    /// 放大时记下放大前的大小，否则下次启动窗口一打开就是放大后的大小，双击缩不回去
     private func saveFrame() {
         guard let window, !window.styleMask.contains(.fullScreen) else { return }
-        Preferences.windowFrame = window.frame
+        let zoomed = window.isZoomed
+        Preferences.windowFrame = zoomed ? unzoomedFrame ?? window.frame : window.frame
+        Preferences.windowZoomed = zoomed
     }
 
     // MARK: 菜单动作

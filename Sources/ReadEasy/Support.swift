@@ -114,9 +114,15 @@ enum Preferences {
         set { defaults.set(newValue, forKey: "editorPath") }
     }
 
+    /// 窗口放大（缩放）前的大小；放大状态单独记在 windowZoomed，下次启动先恢复这个大小再放大，双击才能缩回来
     static var windowFrame: NSRect? {
         get { defaults.string(forKey: "windowFrame").map(NSRectFromString).flatMap { $0.isEmpty ? nil : $0 } }
         set { defaults.set(newValue.map(NSStringFromRect), forKey: "windowFrame") }
+    }
+
+    static var windowZoomed: Bool {
+        get { defaults.bool(forKey: "windowZoomed") }
+        set { defaults.set(newValue, forKey: "windowZoomed") }
     }
 }
 

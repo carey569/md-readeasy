@@ -116,7 +116,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             window.setFrame(other.frame, display: false)
             window.setFrameTopLeftPoint(window.cascadeTopLeft(from: NSPoint(x: other.frame.minX, y: other.frame.maxY)))
         } else if let frame = Preferences.windowFrame {
+            // 先取出放大状态：setFrame 会触发保存，把它覆盖掉
+            let zoomed = Preferences.windowZoomed
             window.setFrame(frame, display: false)
+            if zoomed, !window.isZoomed { window.zoom(nil) }
         } else {
             window.center()
         }
